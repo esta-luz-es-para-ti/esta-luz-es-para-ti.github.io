@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Para ti</title>
+<meta name="claude:search" content="Una carta interactiva para abrir en el celular. Una luz hecha de partículas se vuelve fuente, panal, sol y flor mientras aparecen los versos de «Anoche cuando dormía», de Antonio Machado. Abre y cierra con versos de «A ti», de Walt Whitman. Se toca, se arrastra y tiene música. Poema interactivo, tarjeta digital, carta con QR.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#150a1d">
+<meta name="robots" content="noindex">
+<meta property="og:image" content="https://esta-luz-es-para-ti.github.io/vista.jpg">
+<meta property="og:title" content="Para ti">
+<meta property="og:description" content="Ábrelo con calma y con sonido">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rosarivo:ital@0;1&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#fff3ee;--soft:#fff3eed9}
+:root.dia{color-scheme:light;--ink:#4b0f27;--soft:#6b2440}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overscroll-behavior:none}
+body{background:#150a1d;color:var(--ink);font:18px/1.6 Rosarivo,Georgia,serif;overflow:hidden;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#toque{position:fixed;inset:0;touch-action:none;cursor:pointer}
+#texto{position:fixed;left:0;right:0;top:63%;bottom:0;pointer-events:none;text-align:center;
+  padding:0 max(20px,env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));
+  display:flex;flex-direction:column;align-items:center}
+#versos{font-size:clamp(21px,min(6vw,3.5vh),34px);line-height:1.42;min-height:5.7em;transition:opacity .8s}
+#versos.fuera{opacity:0}
+#versos div{white-space:nowrap}
+#versos span{opacity:0;display:inline-block;transform:translateY(.35em);transition:opacity 1.1s ease-out,transform 1.1s ease-out}
+#versos .ya span{opacity:1;transform:none}
+#guia{font:italic 18px/1.4 Rosarivo,Georgia,serif;color:var(--ink);background:none;border:0;min-height:48px;padding:10px 22px;margin-top:6px;
+  opacity:0;transition:opacity .9s;pointer-events:none;touch-action:none}
+#guia.si{opacity:1;pointer-events:auto;animation:late 3.2s ease-in-out 1s infinite}
+@keyframes late{50%{opacity:.75}}
+#celdas b{position:fixed;transform:translate(-50%,-50%);font:italic 16px/1.15 Rosarivo,Georgia,serif;text-align:center;width:5.4em;
+  pointer-events:none;opacity:0;transition:opacity 1s}
+#celdas.si b{opacity:1}#celdas.si b.ido{opacity:0}
+#son{position:fixed;z-index:5;top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));width:48px;height:48px;border:0;background:none;color:var(--ink);padding:12px;opacity:.85;cursor:pointer}
+#son svg{width:24px;height:24px;display:block}
+#son[aria-pressed=false] .on{display:none}#son[aria-pressed=true] .off{display:none}
+#carta{position:fixed;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;opacity:0;visibility:hidden;transition:opacity 1.6s}
+#carta.si{opacity:1;visibility:visible}
+#carta article{max-width:33rem;margin:0 auto;padding:60vh 26px calc(56px + env(safe-area-inset-bottom));font-size:20px;line-height:1.62}
+#carta h1{font-weight:400;font-size:clamp(31px,8.6vw,42px);line-height:1.16;margin:0 0 26px;text-wrap:balance}
+#carta p{margin:0 0 1.15em}
+#carta .verso{font-size:clamp(23px,6.4vw,29px);line-height:1.38;text-wrap:balance}
+#carta .autor{font-size:16px;font-style:italic;margin-bottom:2.6em}#carta details .autor{margin-bottom:.8em}
+#carta .para{font-size:clamp(30px,8.6vw,42px);line-height:1.15;text-align:center;margin:1.5em 0 1.4em;text-wrap:balance}
+#carta .fin{font-size:clamp(25px,7vw,32px);line-height:1.3;font-style:italic;margin:1.5em 0 1.8em;text-wrap:balance}
+#carta details{border-top:1px solid #4b0f2740;padding:6px 0}
+#carta summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-size:17px;list-style:none}
+#carta summary::-webkit-details-marker{display:none}
+#poema{white-space:pre-line;font-size:18px;line-height:1.6;padding:6px 0 18px}
+#otra{width:100%;min-height:52px;font:18px Rosarivo,Georgia,serif;color:#fff3ee;background:#8e1446;border:0;border-radius:26px;margin-top:22px;cursor:pointer}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:8px}
+/* celular acostado: dibujo a la izquierda, texto a la derecha */
+@media(max-height:480px) and (orientation:landscape){#texto{left:46%;top:0;justify-content:center;padding-bottom:0}#versos{font-size:clamp(18px,3vw,25px)}#carta article{margin:0 0 0 46%;max-width:none;padding:14vh 64px 40px 0}#carta h1{font-size:28px}}
+@media(prefers-reduced-motion:reduce){#guia.si{animation:none}#versos span{transform:none}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<div id="toque"></div>
+<div id="celdas" aria-hidden="true"></div>
+<main id="texto">
+  <div id="versos" aria-live="polite"></div>
+  <button id="guia" type="button"></button>
+</main>
+
+<section id="carta" aria-label="Carta">
+  <article>
+    <h1>Estas praderas inmensas, estos ríos interminables: tú eres inmensa e interminable como ellos.</h1>
+    <p class="verso">A través de enojos, pérdidas, ambición, ignorancia y hastío, lo que eres se abre camino.</p>
+    <p class="autor">Walt Whitman, «A ti»</p>
+    <p>Eso eres tú. Tu valor no depende de quién lo vea ni de quién se quede. Estaba antes y sigue ahí, completo.</p>
+    <p class="fin">Y el día que se te olvide, vuelve aquí y enciende la luz otra vez.</p>
+    <p class="para">Para Sara Trejos</p>
+    <details>
+      <summary>Leer el poema completo</summary>
+      <div id="poema"></div>
+      <p class="autor">«Anoche cuando dormía», Antonio Machado</p>
+      <p class="autor">Los versos del comienzo y del final son de «A ti», de Walt Whitman, en traducción libre.</p>
+    </details>
+    <button id="otra" type="button">Encender la luz otra vez</button>
+  </article>
+</section>
+
+<button id="son" type="button" aria-label="Música" aria-pressed="true">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg>
+</button>
+
+<script>
+{
+const $=s=>document.querySelector(s), R=Math.random, TAU=Math.PI*2;
+const calma=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), mix=(a,b,k)=>a+(b-a)*k;
+
+/* ---------- Poema ---------- */
+const P=[
+ ['Anoche cuando dormía','soñé, ¡bendita ilusión!,','que una fontana fluía','dentro de mi corazón.'],
+ ['Di, ¿por qué acequia escondida,','agua, vienes hasta mí,','manantial de nueva vida','de donde nunca bebí?'],
+ ['Anoche cuando dormía','soñé, ¡bendita ilusión!,','que una colmena tenía','dentro de mi corazón;'],
+ ['y las doradas abejas','iban fabricando en él,','con las amarguras viejas,','blanca cera y dulce miel.'],
+ ['Anoche cuando dormía','soñé, ¡bendita ilusión!,','que un ardiente sol lucía','dentro de mi corazón.'],
+ ['Era ardiente porque daba','calores de rojo hogar,','y era sol porque alumbraba','y porque hacía llorar.'],
+ ['Anoche cuando dormía','soñé, ¡bendita ilusión!,','que era Dios lo que tenía','dentro de mi corazón.']];
+// Walt Whitman, «To You» (traducción libre)
+const W0=[['¡Qué grandezas y glorias','podría cantar de ti!','No has sabido','lo que eres.'],['No hay virtud, no hay belleza','en hombre ni en mujer','que no esté también en ti.']];
+$('#poema').textContent=[[0,1],[2,3],[4,5],[6]].map(g=>g.map(i=>P[i].join('\n')).join('\n')).join('\n\n');
+const AMARGAS=['la duda','la espera','el quizás','el silencio','la mentira','lo que no fue'];
+
+/* ---------- Estado ---------- */
+const E={a:0,b:0,m:1,t0:0,dur:1,carga:0,agua:.42,aguaV:.42,celdas:[0,0,0,0,0,0,0],celV:[0,0,0,0,0,0,0],sol:0,solV:0,flor:0,florV:0,
+  px:9,py:9,f:0,fv:0,abajo:false,fase:'previo',carta:0};
+let W=1,H=1,S=1,cx=1,cy=1,dpr=1,tope=2,lento=0;
+const hex=[[0,0]];for(let i=0;i<6;i++)hex.push([Math.cos(i*TAU/6)*.535,Math.sin(i*TAU/6)*.535]);
+AMARGAS.forEach(w=>{const b=document.createElement('b');b.textContent=w;$('#celdas').append(b)});
+
+/* ---------- WebGL ---------- */
+const cv=$('#c'), gl=cv.getContext('webgl',{antialias:false,alpha:false,powerPreference:'high-performance'});
+const N=30000;
+const VS=`
+precision highp float;
+attribute vec4 aS,aC,aF;
+uniform float uT,uA,uB,uM,uCarga,uAgua,uSol,uFlor,uF,uPx,uBajo,uCel[7];
+uniform vec2 uP,uEsc,uCtr,uExt;
+varying vec4 vC;varying float vS;
+const float PI=3.14159265;
+mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
+void escena(float s,out vec3 p,out vec4 c,out float z){
+  float t=uT;
+  if(s<.5){
+    vec3 d=vec3((aS.x-.5)*2.2*uExt.x,(aS.y-.5)*2.6*uExt.y-.3,(aS.z-.5)*.8);
+    d.xy+=vec2(sin(t*.13+aS.w*40.),cos(t*.11+aS.z*40.))*.07;
+    float th=aS.x*2.*PI,u=aS.y*2.-1.,r=pow(aS.z,.36)*(.14+.24*uCarga)*(1.+.07*sin(t*1.6));
+    vec3 e=vec3(sqrt(1.-u*u)*cos(th+t*.35),u,sqrt(1.-u*u)*sin(th+t*.35))*r;
+    float k=aS.w<.09?1.:smoothstep(0.,1.,clamp(uCarga*1.7-aS.w*.7,0.,1.));
+    p=mix(d,e,k);p.xy=rot(sin(k*PI)*2.2)*p.xy;
+    float tw=.5+.5*sin(t*(.6+aS.x*1.6)+aS.y*50.);
+    c=mix(vec4(1.,.80,.84,aS.z>.82?.75*tw:.16*tw),vec4(1.,mix(.34,.70,aS.x),mix(.40,.56,aS.y),aS.w<.09?mix(.34,.14,uCarga):.085),k);
+    z=mix(.7+pow(aS.z,7.)*2.,1.9,k);c.a*=mix(mix(.3,1.,smoothstep(-1.25,-.85,p.y)),1.,k);
+  }else if(s<1.5){
+    if(aS.w<.3){
+      float r=sqrt(aS.x)*.98,a=aS.y*2.*PI+t*.03;
+      float o=sin(r*26.-t*3.2);
+      p=vec3(cos(a)*r,-.80+sin(a)*r*.24+o*.012,sin(a)*r);
+      c=vec4(mix(vec3(.10,.50,.60),vec3(.75,.98,1.),smoothstep(.2,1.,o)),(.16+.5*smoothstep(.1,1.,o))*(1.-r*.75));z=1.2;
+    }else{
+      float w=aS.w<.62?1.:(aS.w<.86?.62:.34);
+      float k=fract(aS.x+t*(.22+.05*aS.z)/sqrt(w)),a=aS.y*2.*PI,h=uAgua*w*1.72;
+      float r=k*(.28+.30*aS.z)*(1.55-w*.75)*mix(.7,1.,uAgua);
+      p=vec3(cos(a)*r,-.80+4.*h*k*(1.-k)*(1.-.16*aS.z)+sin(a)*r*.24,sin(a)*r);
+      p.xz+=(vec2(aS.z,aS.x)-.5)*.025;
+      float br=pow(aS.z,5.);
+      c=vec4(mix(vec3(.14,.62,.72),vec3(.86,1.,.98),br+.4*(1.-k)),.22+.5*br);z=1.+br*1.7;
+    }
+  }else if(s<2.5){
+    float f=uCel[int(aC.z+.5)];
+    if(aC.w<.5){
+      p=vec3(aC.xy,.03*sin(t+aC.x*6.));
+      float b=.5+.5*sin(t*.9+aC.x*7.-aC.y*5.);
+      c=vec4(mix(vec3(.95,.50,.14),vec3(1.,.86,.52),b*.6+f*.4),.30+.25*f);z=1.15;
+    }else if(aC.w<1.5){
+      vec2 q=aC.xy;vec2 v=vec2(sin(t*(.5+aS.x)+aS.y*30.),cos(t*(.4+aS.z)+aS.x*30.));
+      float k=smoothstep(0.,1.,clamp(f*1.8-aS.w*.8,0.,1.));
+      vec2 far=q*1.55+v*.34;
+      p=vec3(mix(far,q+v*.016,k),0.);
+      float b=.5+.5*sin(q.x*9.+q.y*7.+t*.8+aS.x*1.4);
+      c=mix(vec4(1.,.66,.3,.10),vec4(mix(vec3(.93,.43,.05),vec3(1.,.80,.30),b),.26),k);z=mix(1.,3.1,k);
+    }else{
+      float id=floor(aS.x*16.),lag=aS.y*.32,q=t*(.55+.25*fract(id*.37))-lag+id*7.1;
+      p=vec3(sin(q*1.1+id)*(.75+.2*sin(id)),cos(q*.83+id*2.)*.78,.3*sin(q));
+      p.xy+=(aS.zw-.5)*.02;
+      float g=1.-aS.y;
+      c=vec4(1.,.90,.58,.85*g*g);z=.8+2.8*pow(g,6.);
+    }
+  }else if(s<3.5){
+    float u=aS.x*2.-1.,th=aS.y*2.*PI+t*.06;vec3 n=vec3(sqrt(1.-u*u)*cos(th),u,sqrt(1.-u*u)*sin(th));
+    float tu=sin(n.x*6.+t*.7)+sin(n.y*7.-t*.6+n.z*3.)+sin(n.z*6.+n.x*4.+t*.5);
+    float r;
+    if(aS.w<.62){r=.52+.005*tu;c=vec4(mix(vec3(1.,.36,.10),vec3(1.,.84,.44),clamp(.5+.28*tu,0.,1.)),.17);z=3.3;}
+    else{float k=fract(aS.z+t*.075*(.6+aS.w));r=.50+k*k*(.55+.12*tu);c=vec4(mix(vec3(1.,.80,.42),vec3(1.,.26,.12),k),.5*(1.-k)*(1.-k));z=1.5;}
+    p=n*r;p.y+=mix(uBajo,0.,uSol);
+    
+  }else{
+    float l=aF.w;
+    if(aF.z<-50.){
+      float a=aS.x*2.*PI,r=sqrt(aS.y)*.15*mix(.4,1.,uFlor);
+      p=vec3(cos(a)*r,.16+.05*aS.z-r*.3,sin(a)*r);c=vec4(1.,mix(.62,.86,aS.z),.28,.95*uFlor);z=1.7;
+    }else{
+      float o=smoothstep(0.,1.,clamp(uFlor*1.5-(1.-l)*.5,0.,1.));
+      float v=aF.y,u=aF.x,ln=mix(.30,1.,l);
+      float w=(sin(PI*.93*pow(v,1.35))+.05)*mix(.15,.41,l)*mix(.6,1.,o);
+      float al=mix(.10,mix(.30,1.22,l),o)*(.42+.72*v);
+      al+=.035*sin(t*.7+aF.z*3.)*v;
+      float rd=ln*v*sin(al)+.02,h=ln*v*cos(al);
+      rd-=u*u*w*.42;h+=u*u*w*.30+.02*sin(u*9.+aF.z*5.)*v;
+      float ph=aF.z+t*.05;vec2 e=vec2(cos(ph),sin(ph));
+      vec2 q=e*rd+vec2(-e.y,e.x)*u*w;
+      p=vec3(q.x,h-.10*l,q.y);
+      float luz=.5+.5*dot(e,normalize(vec2(-.6,-.8)));
+      float borde=smoothstep(.72,1.,abs(u))+smoothstep(.9,1.,v);
+      vec3 k=mix(vec3(.50,.04,.22),vec3(.92,.27,.45),smoothstep(.1,.85,v));
+      k=mix(k,vec3(1.,.66,.72),clamp(borde*.62+luz*.32*v,0.,.92));
+      k*=mix(.74,1.05,l*.45+luz*.55)*(.93+.12*fract(sin(aF.z*12.7)*43.));
+      c=vec4(k,.74);z=mix(1.6,2.75,l);
+      if(aS.w>.992){c=vec4(1.,1.,1.,.6+.4*sin(t*2.+aS.x*40.));z=3.;}
+    }
+    float ct=.50,st=.866;p=vec3(p.x,p.y*ct-p.z*st,p.y*st+p.z*ct);p*=.94;
+    if(aS.w<.05&&aF.z>-50.){
+      float k=fract(aS.x+t*.03);
+      p=vec3((aS.y-.5)*2.2*uExt.x+sin(t*.5+aS.z*20.)*.1,uExt.y*1.5-k*uExt.y*3.4,.2);
+      c=vec4(1.,.97,.95,.7*sin(k*PI)*uFlor);z=1.+aS.z*2.;
+    }
+  }
+}
+void main(){
+  vec3 p,q;vec4 c,d;float z,y;
+  escena(uB,p,c,z);
+  if(uM<1.){
+    escena(uA,q,d,y);
+    float k=smoothstep(0.,1.,clamp(uM*1.7-aS.z*.7,0.,1.)),b=sin(k*PI);
+    p=mix(q,p,k);c=mix(d,c,k);z=mix(y,z,k);
+    p.xy=rot(b*(aS.x-.35)*1.7)*p.xy*(1.+b*.45*aS.y);
+    p.xy+=vec2(sin(aS.x*30.+uT),cos(aS.y*30.+uT*.8))*b*.13;
+  }
+  vec2 g=p.xy-uP;p.xy+=normalize(g+1e-4)*exp(-dot(g,g)*16.)*uF*.24;
+  float w=1./(1.-p.z*.16);
+  gl_Position=vec4(p.xy*w*uEsc+uCtr,0.,1.);
+  gl_PointSize=max(1.,z*uPx*w);
+  vC=c;vS=uB>3.5?uM:0.;
+}`;
+const FS=`
+precision mediump float;varying vec4 vC;varying float vS;uniform float uAd,uVel;
+void main(){float d=length(gl_PointCoord-.5)*2.;float a=mix(pow(max(0.,1.-d),1.5)*1.5,smoothstep(1.,.45,d),vS)*vC.a*uVel;
+gl_FragColor=vec4(vC.rgb*a,a*(1.-uAd));}`;
+const VF=`attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}`;
+const FF=`
+precision highp float;uniform vec2 uR,uG;uniform vec3 u0,u1,u2;uniform float uT,uK,uS;
+float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}
+void main(){vec2 f=gl_FragCoord.xy;float y=f.y/uR.y;vec2 q=(f-uG)/uS;
+float o=.06*sin(q.x*2.1+uT*.21)+.05*sin(q.y*2.7-uT*.17+q.x);
+vec3 c=mix(u1,u0,smoothstep(0.,1.,y+o));
+float r=length(q*vec2(1.,.88))+o*1.6;c=mix(c,u2,uK*exp(-r*r*1.15));
+gl_FragColor=vec4(c+(h(f)-.5)/170.,1.);}`;
+let prog,fondo,U={},V={};
+if(gl){
+  const mk=(v,f)=>{const p=gl.createProgram();[[35633,v],[35632,f]].forEach(([t,s])=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);
+    if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));gl.attachShader(p,o)});gl.linkProgram(p);return p};
+  prog=mk(VS,FS);fondo=mk(VF,FF);
+  ['uT','uA','uB','uM','uCarga','uAgua','uSol','uFlor','uF','uPx','uBajo','uCel','uP','uEsc','uCtr','uExt','uAd','uVel'].forEach(n=>U[n]=gl.getUniformLocation(prog,n));
+  ['uR','uG','u0','u1','u2','uT','uK','uS'].forEach(n=>V[n]=gl.getUniformLocation(fondo,n));
+  // flor: pétalos por capa, de afuera hacia adentro
+  const cap=[3,5,6,7,8,9,9],pe=[];let tot=0;
+  cap.forEach((n,i)=>{const l=i/6,w=n*mix(.3,1,l)*mix(.16,.36,l)*(i>5?1.7:i>4?1.3:1);tot+=w;pe.push([l,n,w,i])});
+  const flor=[];
+  pe.forEach(([l,n,w,i])=>{const q=Math.round((N-900)*w/tot);for(let j=0;j<q;j++){
+    const r=R();let u=R()*2-1,v=Math.pow(R(),.62);
+    if(r<.2)u=Math.sign(u)*(.92+R()*.08);else if(r<.27)v=.95+R()*.05;else if(r<.36){u=Math.round(u*3)/3+(R()-.5)*.03}
+    flor.push([u,v,Math.floor(R()*n)/n*TAU+i*2.4,l])}});
+  while(flor.length<N)flor.push([0,0,-99,-1]);
+  flor.sort((a,b)=>b[3]-a[3]);flor.length=N;
+  const d=new Float32Array(N*12),rh=.3;
+  const borde=(k,s,r)=>{const a=(k+.5)*TAU/6,b=(k+1.5)*TAU/6;return[mix(Math.cos(a),Math.cos(b),s)*r,mix(Math.sin(a),Math.sin(b),s)*r]};
+  for(let i=0;i<N;i++){
+    const o=i*12,c=Math.floor(R()*7),k=Math.floor(R()*6),t=R();let x,y,ti;
+    if(t<.36){ti=0;[x,y]=borde(k,R(),rh*(.93+R()*.07))}
+    else if(t<.95){ti=1;[x,y]=borde(k,R(),rh*.86*Math.sqrt(R()))}
+    else{ti=2;x=y=0}
+    d.set([R(),R(),R(),R(),x+hex[c][0],y+hex[c][1],c,ti,...flor[i]],o);
+  }
+  const b1=gl.createBuffer();gl.bindBuffer(34962,b1);gl.bufferData(34962,d,35044);
+  const b2=gl.createBuffer();gl.bindBuffer(34962,b2);gl.bufferData(34962,new Float32Array([-1,-1,3,-1,-1,3]),35044);
+  gl.usaP=()=>{gl.useProgram(prog);gl.bindBuffer(34962,b1);['aS','aC','aF'].forEach((n,i)=>{const l=gl.getAttribLocation(prog,n);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,4,5126,false,48,i*16)})};
+  gl.usaF=()=>{gl.useProgram(fondo);gl.bindBuffer(34962,b2);const l=gl.getAttribLocation(fondo,'a');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,5126,false,0,0)};
+  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();location.reload()});
+}
+const rgb=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255);
+const CIELO=[['#150a1d','#241029','#5a2142',.8],['#06182a','#0b3544','#17707c',.75],['#260d17','#3b1512','#a04e17',.7],['#b5301f','#5c0f20','#ff9a4a',.95],['#f3a6a8','#ffe1da','#fff2ea',.85]]
+  .map(a=>[rgb(a[0]),rgb(a[1]),rgb(a[2]),a[3]]);
+const NOCHE=[rgb('#1c0a1c'),rgb('#3a0d1e'),rgb('#7d1c25'),.6];
+const m3=(a,b,k)=>a.map((x,i)=>mix(x,b[i],k));
+const cielo=i=>{if(i!==3)return CIELO[i];const k=E.solV;return[0,1,2].map(j=>m3(NOCHE[j],CIELO[3][j],k)).concat(mix(.6,.95,k))};
+
+function medir(){W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,tope);cv.width=W*dpr;cv.height=H*dpr;
+  const ac=H<=480&&W>H;S=ac?Math.min(W*.24,H*.46):Math.min(W*.5,H*.285);cy=H*(ac?.5:.345);cx=W*(ac?.25:.5);
+  document.querySelectorAll('#celdas b').forEach((b,i)=>{b.style.left=cx+hex[i+1][0]*S+'px';b.style.top=cy-hex[i+1][1]*S+'px';b.style.fontSize=clamp(S*.085,13,20)+'px'})}
+const ro=new ResizeObserver(medir);ro.observe(document.body);medir();
+
+let ult=performance.now(),T=0;
+function cuadro(n){
+  const real=n-ult,dt=Math.min(.1,real/1000);ult=n;
+  if(real<200){lento=mix(lento,real>42?1:0,.03);if(lento>.6&&dpr>1.3){tope=Math.max(1.3,dpr-.35);lento=0;medir()}}T+=dt*(calma?.35:1);
+  const s=(k)=>1-Math.exp(-dt*k);
+  if(E.fase==='intro'){E.carga=clamp(E.carga+(E.abajo||E.lista?dt/2:-dt/1.6));if(E.carga>=1&&!E.lista){E.lista=true;alCargar()}}
+  E.m=clamp((n-E.t0)/E.dur);
+  E.aguaV=mix(E.aguaV,E.agua,s(3.2));E.solV=mix(E.solV,E.sol,s(2.2));E.florV=mix(E.florV,E.flor,s(.55));
+  E.celdas.forEach((v,i)=>E.celV[i]=mix(E.celV[i],v,s(1.7)));
+  E.fv=mix(E.fv,E.abajo||E.raton?1:0,s(6));
+  if(gl){
+    const a=cielo(E.a),b=cielo(E.b),k=E.m*E.m*(3-2*E.m),sc=cx<W/2?0:E.carta;
+    const gy=H-cy+sc+((E.b===3?mix(-(H-cy)/S-.22,0,E.solV):0)*S);
+    gl.viewport(0,0,cv.width,cv.height);gl.disable(3042);gl.usaF();
+    gl.uniform2f(V.uR,cv.width,cv.height);gl.uniform2f(V.uG,cx*dpr,gy*dpr);gl.uniform1f(V.uS,S*dpr);gl.uniform1f(V.uT,T);
+    gl.uniform3fv(V.u0,m3(a[0],b[0],k));gl.uniform3fv(V.u1,m3(a[1],b[1],k));gl.uniform3fv(V.u2,m3(a[2],b[2],k));gl.uniform1f(V.uK,mix(a[3],b[3],k));
+    gl.drawArrays(4,0,3);
+    gl.enable(3042);gl.blendFunc(1,771);gl.usaP();
+    const u1={uT:T+20,uA:E.a,uB:E.b,uM:E.m,uCarga:E.carga,uAgua:E.aguaV,uSol:E.solV,uFlor:E.florV,uF:E.fv*(E.b===0?.25:1),uPx:S*dpr*.0105,uVel:1,uBajo:-(H-cy)/S-.22,
+      uAd:mix(E.a===4?0:1,E.b===4?0:1,k)};
+    for(const n in u1)gl.uniform1f(U[n],u1[n]);
+    gl.uniform1fv(U.uCel,E.celV);gl.uniform2f(U.uP,E.px,E.py);
+    gl.uniform2f(U.uEsc,S/(W/2),S/(H/2));gl.uniform2f(U.uCtr,2*cx/W-1,1-2*(cy-sc)/H);gl.uniform2f(U.uExt,Math.max(cx,W-cx)/S,H/2/S);
+    gl.drawArrays(0,0,N);
+  }
+  requestAnimationFrame(cuadro);
+}
+function ir(i,d=3.4){E.a=E.b;E.b=i;E.m=0;E.t0=performance.now();E.dur=d*1000;A.escena=i;
+  setTimeout(()=>document.documentElement.classList.toggle('dia',i===4),i===4?d*450:0);
+  if(!gl)document.body.style.background=['#150a1d','#0b3544','#3b1512','#7a1a20','#ffe1da'][i]}
+
+/* ---------- Música: todo se genera en el navegador ---------- */
+const A={ctx:null,si:true,escena:0,paso:0,prox:0};
+const hz=m=>440*Math.pow(2,(m-69)/12);
+// Re mayor / Si menor
+const ACORDES=[[[35,54,57,62]],[[35,50,57,61,66],[31,50,55,59,66]],[[31,47,54,59,62],[38,50,54,57,66],[28,47,55,59,66]],[[33,49,52,59,64],[35,50,54,62,66],[31,50,59,62,66]],[[38,50,57,62,66],[31,50,59,62,67],[33,49,57,64,69],[38,54,57,62,69]]];
+function sonar(){
+  if(!A.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+    try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+    const x=A.ctx=new C();A.sal=x.createGain();A.sal.gain.value=A.si?2.6:0;
+    const co=x.createDynamicsCompressor();A.sal.connect(co);co.connect(x.destination);
+    A.seco=x.createGain();A.seco.gain.value=.55;A.seco.connect(A.sal);
+    const n=x.sampleRate*4.5,b=x.createBuffer(2,n,x.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(R()*2-1)*Math.pow(1-i/n,3.2)}
+    const rv=x.createConvolver();rv.buffer=b;A.rev=x.createGain();A.rev.gain.value=.5;A.rev.connect(rv);rv.connect(A.sal);
+    // agua
+    const nb=x.createBuffer(1,x.sampleRate*3,x.sampleRate),nd=nb.getChannelData(0);let v=0;for(let i=0;i<nd.length;i++){v=v*.94+(R()*2-1)*.06;nd[i]=v*3}
+    const ns=x.createBufferSource();ns.buffer=nb;ns.loop=true;const bp=x.createBiquadFilter();bp.type='bandpass';bp.frequency.value=900;bp.Q.value=.5;A.agua=x.createGain();A.agua.gain.value=0;ns.connect(bp);bp.connect(A.agua);A.agua.connect(A.sal);A.agua.connect(A.rev);ns.start();
+    A.prox=x.currentTime+.1;setInterval(tocar,120)}
+  if(A.ctx.state!=='running')A.ctx.resume().catch(()=>{});
+}
+function nota(m,t,v=.12,l=2.6){const x=A.ctx;if(!x)return;t=Math.max(t||0,x.currentTime);const g=x.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+l);
+  [[1,1,'sine'],[2,.28,'sine'],[3.01,.07,'sine'],[1,.16,'triangle']].forEach(([k,a,w])=>{const o=x.createOscillator(),h=x.createGain();o.type=w;o.frequency.value=hz(m)*k;h.gain.value=a;o.connect(h);h.connect(g);o.start(t);o.stop(t+l+.05)});g.connect(A.seco);g.connect(A.rev)}
+function colchon(ns,t,l){const x=A.ctx,f=x.createBiquadFilter(),g=x.createGain();f.type='lowpass';f.frequency.setValueAtTime(420,t);f.frequency.linearRampToValueAtTime([600,800,950,1250,1500][A.escena],t+l*.5);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.042,t+l*.35);g.gain.linearRampToValueAtTime(0,t+l*1.35);f.connect(g);g.connect(A.seco);g.connect(A.rev);
+  ns.forEach(m=>[-5,5].forEach(d=>{const o=x.createOscillator();o.type='sawtooth';o.frequency.value=hz(m);o.detune.value=d;o.connect(f);o.start(t);o.stop(t+l*1.4)}))}
+const DIB=[0,2,4,3,1,4,2,3,4,2,1,3];
+function tocar(){const x=A.ctx;if(x.state!=='running'){return}
+  if(A.prox<x.currentTime-.5)A.prox=x.currentTime+.05;
+  A.agua.gain.setTargetAtTime(A.escena===1?.10+.12*E.aguaV:0,x.currentTime,1.2);
+  while(A.prox<x.currentTime+.4){
+    const l=ACORDES[A.escena],c=l[Math.floor(A.paso/24)%l.length],p=A.paso%24,q=.34;
+    if(p===0){colchon(c,A.prox,24*q);nota(c[0],A.prox,.13,5)}
+    const denso=[.12,.6,.62,.75,.8][A.escena];
+    if(p%6===0&&A.escena||R()<denso*.75)nota(c[1+DIB[p%12]%(c.length-1)]+(p>11?12:0),A.prox+R()*.015,.045+.035*R()+(p%6===0?.025:0));
+    A.paso++;A.prox+=q}
+}
+$('#son').onclick=()=>{A.si=!A.si;$('#son').setAttribute('aria-pressed',A.si);sonar();if(A.ctx)A.sal.gain.setTargetAtTime(A.si?2.6:0,A.ctx.currentTime,.15)};
+document.addEventListener('visibilitychange',()=>{if(A.ctx)document.hidden?A.ctx.suspend():A.ctx.resume().catch(()=>{})});
+const vibra=x=>{try{navigator.vibrate&&navigator.vibrate(x)}catch(e){}};
+
+/* ---------- Texto ---------- */
+let apura=null;
+const espera=ms=>new Promise(r=>{const t=setTimeout(f,ms);function f(){clearTimeout(t);apura=null;r()}apura=f});
+const pausa=ms=>new Promise(r=>setTimeout(r,ms));
+const ver=$('#versos'),guia=$('#guia');
+async function versos(ls,ritmo=1500){
+  if(ver.children.length){ver.classList.add('fuera');await pausa(800)}
+  ver.replaceChildren(...ls.map(l=>{const d=document.createElement('div');l.split(' ').forEach((w,i)=>{const s=document.createElement('span');s.textContent=w;s.style.transitionDelay=i*.13+'s';d.append(s,' ')});return d}));
+  ver.classList.remove('fuera');ver.offsetWidth;
+  for(const d of ver.children){d.classList.add('ya');await espera(ritmo)}
+}
+const decir=t=>{guia.classList.toggle('si',!!t);if(t)guia.textContent=t};
+let toqueSig=null,gesto=null,acaba=null;
+const seguir=async(t='Toca para seguir')=>{decir(t);await new Promise(r=>toqueSig=r);toqueSig=null;decir('')};
+// gesto: fn(movimiento) suma hasta completar; teclado y espera larga también lo completan
+const hacer=(t,fn,auto)=>new Promise(r=>{decir(t);gesto=fn;const k=setTimeout(auto,22000);
+  acaba=()=>{clearTimeout(k);gesto=acaba=null;decir('');r()};acaba.auto=auto});
+
+/* ---------- Dedo ---------- */
+const capa=$('#toque');
+const lugar=e=>{E.px=(e.clientX-cx)/S;E.py=(cy-e.clientY)/S};
+let lx=0,ly=0,ultNota=0;
+function baja(e){sonar();E.abajo=true;if(e){lugar(e);lx=e.clientX;ly=e.clientY}
+  if(E.fase==='intro'&&!E.lista)decir('No la sueltes');
+  if(gesto&&e)gesto(0,0)}
+function mueve(e){if(!e.isPrimary)return;E.raton=e.pointerType==='mouse'&&E.fase!=='intro';lugar(e);if(E.abajo&&gesto)gesto(e.clientX-lx,e.clientY-ly);lx=e.clientX;ly=e.clientY}
+function sube(e){sonar();if(!E.abajo)return;E.abajo=false;
+  if(E.fase==='intro'){if(E.lista){E.fase='viaje';viaje()}else decir('Mantén el dedo sobre la luz');return}
+  if(toqueSig)toqueSig();else if(apura&&!gesto)apura()}
+capa.addEventListener('pointerdown',e=>{if(!e.isPrimary)return;try{capa.setPointerCapture(e.pointerId)}catch(_){}baja(e)});
+capa.addEventListener('pointermove',mueve);capa.addEventListener('pointerup',e=>e.isPrimary&&sube(e));capa.addEventListener('pointercancel',sube);
+capa.addEventListener('touchend',()=>sonar(),{passive:true});
+// la frase guía deja pasar el dedo: cuenta como tocar la luz
+guia.addEventListener('pointerdown',baja);guia.addEventListener('pointerup',sube);guia.addEventListener('pointerleave',e=>{if(E.fase==='intro')sube(e)});
+document.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('keydown',e=>{if(E.carta||E.fase==='carta'||e.repeat||!/^( |Enter|ArrowUp|ArrowRight)$/.test(e.key)||e.target===$('#son'))return;e.preventDefault();
+  if(gesto){acaba.auto();return}E.px=E.py=9;baja()});
+document.addEventListener('keyup',e=>{if(E.fase==='carta'||!/^( |Enter|ArrowUp|ArrowRight)$/.test(e.key)||e.target===$('#son'))return;sube()});
+
+/* ---------- La historia ---------- */
+function alCargar(){decir('Ahora suelta');vibra(30);if(A.ctx)[62,66,69,74].forEach((m,i)=>nota(m,A.ctx.currentTime+i*.09,.08))}
+async function viaje(){
+  decir('');ver.classList.add('fuera');ir(1);vibra([20,40,20]);await pausa(2400);
+  // agua
+  await versos(P[0]);
+  const harpa=[62,64,66,69,71,74,76,78,81,83,86];let i=0;
+  await hacer('Pasa el dedo por el agua',(dx,dy)=>{const v=Math.hypot(dx,dy);E.agua=Math.min(1,E.agua+v/720+(v?0:.12));
+    if(A.ctx&&v>3&&A.ctx.currentTime-ultNota>.13){ultNota=A.ctx.currentTime;nota(harpa[Math.round(clamp((E.py+.9)/1.8)*10)],0,.06,1.8)}
+    if(E.agua>=1&&acaba)acaba()},()=>{E.agua=1;acaba&&acaba()});
+  vibra(20);await versos(P[1]);await seguir();
+  // miel
+  ver.classList.add('fuera');ir(2);await pausa(2400);await versos(P[2]);
+  const cel=$('#celdas');cel.classList.add('si');const bs=cel.children;i=0;
+  const llena=k=>{if(E.celdas[k])return;E.celdas[k]=1;bs[k-1].classList.add('ido');vibra(15);if(A.ctx){nota([62,66,69,71,74,78][i],0,.13,3);nota([50,54,57,59,62,66][i],0,.07,3)}
+    if(++i===6){E.celdas[0]=1;setTimeout(()=>acaba&&acaba(),900)}};
+  await hacer('Toca las amarguras, una por una',()=>{for(let k=1;k<7;k++)if(Math.hypot(E.px-hex[k][0],E.py-hex[k][1])<.25)llena(k)},
+    ()=>{for(let k=1;k<7;k++)setTimeout(()=>llena(k),k*260)});
+  await versos(P[3]);cel.classList.remove('si');await seguir();
+  // sol
+  ver.classList.add('fuera');ir(3);await pausa(2400);await versos(P[4]);
+  await hacer('Desliza hacia arriba',(dx,dy)=>{if(dy<0){E.sol=Math.min(1,E.sol-dy/(H*.62));ver.style.opacity=clamp(1-E.sol*3.2);if(E.sol>.08)decir('')}
+    if(A.ctx&&dy<-2&&A.ctx.currentTime-ultNota>.2){ultNota=A.ctx.currentTime;nota([50,57,62,66,69,74,78,81][Math.floor(E.sol*7.9)],0,.07,2.4)}
+    if(E.sol>=1&&acaba)acaba()},()=>{E.sol=1;acaba&&acaba()});
+  vibra(30);ver.style.opacity=0;await pausa(900);ver.replaceChildren();ver.style.opacity='';await versos(P[5]);await seguir();
+  // flor
+  ver.classList.add('fuera');ir(4,4.5);await pausa(2600);E.flor=1;await versos(P[6],1900);await pausa(900);await seguir('Toca para abrir la carta');
+  ver.classList.add('fuera');E.fase='carta';E.raton=false;$('#carta').classList.add('si');$('#carta').scrollTop=0;capa.style.display='none';
+}
+$('#carta').addEventListener('scroll',e=>{E.carta=Math.max(0,e.target.scrollTop);$('#son').style.visibility=E.carta>H*.4?'hidden':''},{passive:true});
+async function apertura(){
+  decir('');await versos(W0[0],1300);await seguir('Toca para empezar');
+  await versos(W0[1],1400);await seguir();
+  await versos(['Esta luz','es para ti.'],900);E.fase='intro';E.abajo=false;decir('Mantén el dedo sobre la luz');
+}
+function inicio(){
+  Object.assign(E,{carga:0,lista:false,agua:.42,sol:0,flor:0,abajo:false,fase:'previo',carta:0});E.celdas.fill(0);
+  [...$('#celdas').children].forEach(b=>b.classList.remove('ido'));
+  $('#son').style.visibility='';$('#carta').classList.remove('si');$('#carta details').open=false;capa.style.display='';
+  ver.replaceChildren();apertura();
+}
+$('#otra').onclick=()=>{ir(0,3);inicio()};
+E.dur=1;E.t0=-9;requestAnimationFrame(cuadro);inicio();
+window.__carta={E,A};
+}
+</script>
+</body>
+</html>
